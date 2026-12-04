@@ -1,4 +1,5 @@
 #include "stages.hpp"
+#include <iostream>
 
 #define DEFAULT_WINDOW_SIZE 44100
 #define DEFAULT_WORKER_LIMIT 4
@@ -54,7 +55,6 @@ int main(int argc, char* argv[]) {
     std::string inputPath;
     std::size_t windowSize = DEFAULT_WINDOW_SIZE;
     unsigned workerLimit = DEFAULT_WORKER_LIMIT;
-write
     try {
         if (!readCLI(argc, argv, inputPath, windowSize, workerLimit)) {
             return 1;

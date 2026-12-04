@@ -1,7 +1,9 @@
 CXX := g++
 CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -Wpedantic -Iinclude -MMD -MP
+
 TARGET := os_project2
-SOURCES := $(wildcard src/*.cpp)
+
+SOURCES := $(filter-out src/test_protocol.cpp,$(wildcard src/*.cpp))
 OBJECTS := $(patsubst src/%.cpp,build/%.o,$(SOURCES))
 
 .PHONY: all test clean
@@ -17,8 +19,8 @@ build/%.o: src/%.cpp | build
 build:
 	mkdir -p build
 
-tests/test_protocol: tests/test_protocol.cpp build/protocol.o
-	$(CXX) $(filter-out -MMD -MP,$(CXXFLAGS)) $^ -o $@
+tests/test_protocol: build/test_protocol.o build/protocol.o
+	$(CXX) $(CXXFLAGS) $^ -o $@
 
 test: all tests/test_protocol
 	@set -e; for t in tests/test_*.sh; do echo "== $$t"; sh $$t; done
