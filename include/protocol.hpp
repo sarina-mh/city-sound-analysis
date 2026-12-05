@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+//format of every message on every pipe:[type: 1 byte][payload_len: 4 bytes][payload: payload_len bytes]
 enum class MsgType : std::uint8_t {
     Path = 1,          // main -> stage 1
     Array = 2,         // stage 1 -> stage 2 -> stage 3
@@ -29,12 +30,19 @@ constexpr std::size_t kMaxSamples = 100000;
 constexpr std::size_t kMaxPathLen = 4096;
 constexpr std::size_t kMaxErrorText = 512;
 
+constexpr std::uint32_t kErrBadInput = 1;
+constexpr std::uint32_t kErrIo = 2;
+constexpr std::uint32_t kErrProtocol = 3;
+constexpr std::uint32_t kErrInternal = 4;
+
 const char* io_status_name(IoStatus s);
+
 IoStatus read_all(int fd, void* buf, std::size_t n);
 bool write_all(int fd, const void* buf, std::size_t n);
 
 bool send_message(int fd, MsgType type, const std::vector<std::uint8_t>& payload);
 IoStatus recv_message(int fd, MsgType& type, std::vector<std::uint8_t>& payload);
+
 
 // PATH: [len u32][bytes]
 std::vector<std::uint8_t> encode_path(const std::string& path);

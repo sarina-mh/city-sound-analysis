@@ -1,5 +1,11 @@
+#include "pipeline.hpp"
 #include "stages.hpp"
+
+#include <csignal>
+#include <cstddef>
 #include <iostream>
+#include <stdexcept>
+#include <string>
 
 #define DEFAULT_WINDOW_SIZE 44100
 #define DEFAULT_WORKER_LIMIT 4
@@ -8,9 +14,9 @@
 #define MIN_WORKER_LIMIT 1
 #define MAX_WORKER_LIMIT 4
 
-// Accepts only a non-empty string of ASCII digits ('+', '-', '.', spaces, letters are all rejected).
+// Accepts only a non-empty string of ASCII digits ('+', '-', '.', spaces, letters are all rejected) whose value is in [minValue, maxValue].
 bool parseStrictInt(const std::string& text, unsigned long minValue,
-                           unsigned long maxValue, unsigned long& out) {
+                    unsigned long maxValue, unsigned long& out) {
     if (text.empty()) return false;
     unsigned long value = 0;
     for (char ch : text) {
@@ -23,9 +29,9 @@ bool parseStrictInt(const std::string& text, unsigned long minValue,
     return true;
 }
 
-// Returns true if the arguments are valid. On failure returns false and
-bool readCLI(int argc, char* argv[], std::string& inputPath,
-                    std::size_t& windowSize, unsigned& workerLimit) {
+// Fills inputPath / windowSize / workerLimit, or throws std::invalid_argument.
+void readCLI(int argc, char* argv[], std::string& inputPath,
+             std::size_t& windowSize, unsigned& workerLimit) {
     if (argc < 2 || argc > 4) {
         throw std::invalid_argument("expected 1 to 3 arguments");
     }
@@ -48,17 +54,15 @@ bool readCLI(int argc, char* argv[], std::string& inputPath,
         }
         workerLimit = static_cast<unsigned>(value);
     }
-    return true;
 }
 
 int main(int argc, char* argv[]) {
     std::string inputPath;
     std::size_t windowSize = DEFAULT_WINDOW_SIZE;
     unsigned workerLimit = DEFAULT_WORKER_LIMIT;
+
     try {
-        if (!readCLI(argc, argv, inputPath, windowSize, workerLimit)) {
-            return 1;
-        }
+        readCLI(argc, argv, inputPath, windowSize, workerLimit);
     } catch (const std::invalid_argument& e) {
         std::cerr << "error: " << e.what() << "\n"
                   << "Usage: " << argv[0]
@@ -66,8 +70,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    // TODO: create pipes, fork the three stages, collect results, write output.
-    std::cerr << "TODO: implement OS Project 2 (input=" << inputPath
-              << " W=" << windowSize << " C=" << workerLimit << ")\n";
-    return 1;
+    std::signal(SIGPIPE, SIG_IGN);
+
+    return run_pipeline(inputPath, windowSize, workerLimit);
 }

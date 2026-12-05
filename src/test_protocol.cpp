@@ -1,5 +1,4 @@
 // Unit tests for the protocol layer. Uses real pipes and fork().
-// Build: make tests/test_protocol      Run: ./tests/test_protocol
 #include "protocol.hpp"
 
 #include <cerrno>
