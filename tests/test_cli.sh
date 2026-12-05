@@ -1,17 +1,17 @@
 #!/bin/sh
-# CLI tests. While the program is unfinished, a valid command line prints
-# "TODO" and exits 1; an invalid one prints "error:" and exits 1.
-# So we judge by the message, not the exit code.
+# CLI tests. A rejected command line prints an "error:" line followed by a
+# "Usage:" line. An accepted one gets past argument parsing (it may still fail
+# later, e.g. because in.txt does not exist), so it never prints "Usage:".
 BIN=./os_project2
 fail=0
 
 reject() {   # these command lines must be rejected
     out=$(timeout 5 $BIN "$@" 2>&1 >/dev/null)
-    case "$out" in error:*) ;; *) echo "FAIL (should reject): $*"; fail=1 ;; esac
+    case "$out" in error:*Usage:*) ;; *) echo "FAIL (should reject): $*"; fail=1 ;; esac
 }
 accept() {   # these command lines must pass argument parsing
     out=$(timeout 5 $BIN "$@" 2>&1 >/dev/null)
-    case "$out" in TODO*) ;; *) echo "FAIL (should accept): $*"; fail=1 ;; esac
+    case "$out" in *Usage:*) echo "FAIL (should accept): $*"; fail=1 ;; esac
 }
 
 # wrong number of arguments / bad path
