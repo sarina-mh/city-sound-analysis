@@ -5,14 +5,9 @@ DEPFLAGS := -MMD -MP
 
 TARGET := os_project2
 
-# --------------------------------------------------
-# Application sources (exclude test files)
-# --------------------------------------------------
-
 SOURCES := $(filter-out src/test_%.cpp,$(wildcard src/*.cpp))
 OBJECTS := $(patsubst src/%.cpp,build/%.o,$(SOURCES))
 
-# Shared implementation objects (exclude main)
 LIBOBJS := $(filter-out build/main.o,$(OBJECTS))
 
 .PHONY: all test clean
@@ -22,9 +17,6 @@ all: $(TARGET)
 $(TARGET): $(OBJECTS)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
-# --------------------------------------------------
-# Compilation
-# --------------------------------------------------
 
 build/%.o: src/%.cpp | build
 	$(CXX) $(CXXFLAGS) $(DEPFLAGS) -c $< -o $@
@@ -32,11 +24,8 @@ build/%.o: src/%.cpp | build
 build:
 	mkdir -p build
 
-# --------------------------------------------------
-# Tests
-# --------------------------------------------------
 
-TEST_NAMES := normalize protocol stage2
+TEST_NAMES := normalize protocol stage2 repair stage3
 TEST_BINS := $(addprefix build/test_,$(TEST_NAMES))
 
 build/test_%: src/test_%.cpp $(LIBOBJS) | build
@@ -54,16 +43,8 @@ test: all $(TEST_BINS)
 		sh "$$t"; \
 	done
 
-# --------------------------------------------------
-# Cleanup
-# --------------------------------------------------
-
 clean:
 	rm -rf build $(TARGET) $(TEST_BINS)
-
-# --------------------------------------------------
-# Header dependencies
-# --------------------------------------------------
 
 -include $(OBJECTS:.o=.d)
 

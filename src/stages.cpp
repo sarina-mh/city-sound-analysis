@@ -3,6 +3,7 @@
 #include "input_parse.hpp"
 #include "processing.hpp"
 #include "protocol.hpp"
+#include "window_workers.hpp"
 
 #include <cerrno>
 #include <cstdint>
@@ -28,9 +29,10 @@ struct FdGuard {
     ~FdGuard() { if (fd >= 0) ::close(fd); }
 };
 
-constexpr std::size_t kMaxLineBytes = 32u << 20;
+constexpr std::size_t kMaxLineBytes = 32u << 20;  // 32 MiB: far above any valid row
 
 int stage1_body(int path_read_fd, int to_stage2_fd) {
+    // 1. receive the file path (the only thing Stage 1 gets from main)
     MsgType type{};
     std::vector<std::uint8_t> payload;
     IoStatus st = recv_message(path_read_fd, type, payload);
@@ -97,7 +99,7 @@ int stage1_body(int path_read_fd, int to_stage2_fd) {
     return 0;
 }
 
-} 
+}
 
 int run_stage1(int path_read_fd, int to_stage2_fd) {
     int rc = stage1_body(path_read_fd, to_stage2_fd);
@@ -107,7 +109,6 @@ int run_stage1(int path_read_fd, int to_stage2_fd) {
 }
 
 namespace {
-
 int pump_stage(const char* name, int in_fd, int out_fd,
                const std::function<bool(ArrayMsg&)>& handle) {
     std::uint64_t expected_seq = 0;
@@ -202,18 +203,19 @@ int stage2_body(int from_stage1_fd, int to_stage3_fd) {
 
 int stage3_body(int from_stage2_fd, int to_main_fd, std::size_t window_size,
                 unsigned worker_limit) {
-    (void)worker_limit;
     return pump_stage("stage 3", from_stage2_fd, to_main_fd, [&](ArrayMsg& a) {
-        const std::size_t K = a.values.size() / window_size;
-        if (K > 0) {
-            report_error(to_main_fd, kErrInternal,
-                         "stage 3: row " + std::to_string(a.seq) + " has " + std::to_string(K) +
-                             " full window(s); workers are not implemented yet");
-            return false;
-        }
         RowResultMsg r;
         r.seq = a.seq;
-        r.chunk_count = 0;
+        r.chunk_count = static_cast<std::uint32_t>(a.values.size() / window_size);
+        if (r.chunk_count > 0) {
+            std::string err;
+            if (!process_windows(a.values, a.mask, window_size, worker_limit,
+                                 {from_stage2_fd, to_main_fd}, r.values, err)) {
+                report_error(to_main_fd, kErrInternal,
+                             "stage 3: row " + std::to_string(a.seq) + ": " + err);
+                return false;
+            }
+        }
         if (!send_message(to_main_fd, MsgType::RowResult, encode_row_result(r))) {
             std::cerr << "error: stage 3: cannot send result for row " << a.seq << ": "
                       << std::strerror(errno) << "\n";

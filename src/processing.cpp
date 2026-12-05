@@ -44,3 +44,30 @@ bool normalize_minmax(const std::vector<double>& x, std::vector<double>& y, std:
     }
     return true;
 }
+
+void repair_window(const double* values, const std::uint8_t* mask, std::size_t W, double* out) {
+    std::vector<std::ptrdiff_t> left(W), right(W);
+    std::ptrdiff_t last = -1;
+    for (std::size_t i = 0; i < W; ++i) {
+        if (mask[i] == 0) last = static_cast<std::ptrdiff_t>(i);
+        left[i] = last;
+    }
+    last = -1;
+    for (std::size_t i = W; i-- > 0;) {
+        if (mask[i] == 0) last = static_cast<std::ptrdiff_t>(i);
+        right[i] = last;
+    }
+    for (std::size_t i = 0; i < W; ++i) {
+        if (mask[i] == 0) {
+            out[i] = values[i];
+        } else if (left[i] >= 0 && right[i] >= 0) {
+            out[i] = (values[left[i]] + values[right[i]]) / 2.0;
+        } else if (left[i] >= 0) {
+            out[i] = values[left[i]];
+        } else if (right[i] >= 0) {
+            out[i] = values[right[i]];
+        } else {
+            out[i] = 0.0;
+        }
+    }
+}

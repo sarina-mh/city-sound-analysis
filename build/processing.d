@@ -1,2 +1,2 @@
-build/processing.o: src/processing.cpp include/processing.hpp
-include/processing.hpp:
+build/processing.o: src/processing.cpp src/processing.hpp
+src/processing.hpp:
