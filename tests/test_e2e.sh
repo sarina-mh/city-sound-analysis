@@ -1,4 +1,3 @@
-#!/bin/sh
 # End-to-end tests of the whole program: process handling, files and failures.
 # (Numerical correctness against the reference is tested in test_pipeline.py.)
 # Every run is wrapped in `timeout` to catch hangs. Runs in a scratch directory.

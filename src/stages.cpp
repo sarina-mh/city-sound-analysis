@@ -21,7 +21,7 @@ void report_error(int out_fd, std::uint32_t code, const std::string& text) {
     ErrorMsg e;
     e.code = code;
     e.text = text;
-    send_message(out_fd, MsgType::Error, encode_error(e));  // best effort
+    send_message(out_fd, MsgType::Error, encode_error(e));
 }
 
 struct FdGuard {
@@ -29,10 +29,9 @@ struct FdGuard {
     ~FdGuard() { if (fd >= 0) ::close(fd); }
 };
 
-constexpr std::size_t kMaxLineBytes = 32u << 20;  // 32 MiB: far above any valid row
+constexpr std::size_t kMaxLineBytes = 32u << 20;
 
 int stage1_body(int path_read_fd, int to_stage2_fd) {
-    // 1. receive the file path (the only thing Stage 1 gets from main)
     MsgType type{};
     std::vector<std::uint8_t> payload;
     IoStatus st = recv_message(path_read_fd, type, payload);

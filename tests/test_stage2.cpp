@@ -1,3 +1,4 @@
+// Integration tests for Stage 2.
 #include "protocol.hpp"
 #include "stages.hpp"
 
@@ -73,7 +74,7 @@ static Result run(const Bytes& input, Mode mode = Normal) {
 
     Result r;
     if (mode == DownstreamClosed) {
-        close(out[0]);
+        close(out[0]);                         // nobody reads Stage 2's output
     } else {
         for (;;) {
             Msg m;

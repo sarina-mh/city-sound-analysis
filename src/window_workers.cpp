@@ -80,7 +80,7 @@ bool read_worker_reply(const Slot& s, std::size_t W, double* dest, std::string& 
     return true;
 }
 
-}  // namespace
+}
 
 bool process_windows(const std::vector<double>& norm, const std::vector<std::uint8_t>& mask,
                      std::size_t W, unsigned C, const std::vector<int>& fds_to_close_in_worker,

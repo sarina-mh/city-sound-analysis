@@ -71,16 +71,16 @@ bool send_message(int fd, MsgType type, const std::vector<std::uint8_t>& payload
 IoStatus recv_message(int fd, MsgType& type, std::vector<std::uint8_t>& payload) {
     std::uint8_t header[kHeaderSize];
     IoStatus s = read_all(fd, header, kHeaderSize);
-    if (s != IoStatus::Ok) return s;  // CleanEof here = peer closed between messages
+    if (s != IoStatus::Ok) return s;
 
     if (!valid_type(header[0])) return IoStatus::BadType;
     std::uint32_t len = 0;
     std::memcpy(&len, header + 1, sizeof len);
-    if (len > kMaxPayload) return IoStatus::BadLength; 
+    if (len > kMaxPayload) return IoStatus::BadLength;
 
     payload.assign(len, 0);
     s = read_all(fd, payload.data(), len);
-    if (s == IoStatus::CleanEof) s = IoStatus::Truncated;  // header arrived, body did not
+    if (s == IoStatus::CleanEof) s = IoStatus::Truncated;
     if (s != IoStatus::Ok) return s;
     type = static_cast<MsgType>(header[0]);
     return IoStatus::Ok;
@@ -114,7 +114,7 @@ struct ByteReader {
     bool u64(std::uint64_t& v) { return get(&v, sizeof v); }
 };
 
-} 
+}
 
 std::vector<std::uint8_t> encode_path(const std::string& path) {
     ByteWriter w;
@@ -186,7 +186,7 @@ bool decode_row_result(const std::vector<std::uint8_t>& payload, RowResultMsg& m
     ByteReader r(payload);
     std::uint32_t count = 0;
     if (!r.u64(m.seq) || !r.u32(m.chunk_count) || !r.u32(count)) return false;
-    if (count > kMaxSamples) return false; 
+    if (count > kMaxSamples) return false;
     if (r.left != static_cast<std::size_t>(count) * sizeof(double)) return false;
     m.values.resize(count);
     return r.get(m.values.data(), count * sizeof(double));

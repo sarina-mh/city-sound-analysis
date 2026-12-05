@@ -12,7 +12,5 @@ struct WorkerHooks {
     void (*in_worker)(std::size_t window_id, int result_fd) = nullptr;
 };
 extern WorkerHooks g_worker_hooks;
-
-// Repairs every full window of one normalized row with worker processes.
-bool process_windows(const std::vector<double>& norm, const std::vector<std::uint8_t>& mask, std::size_t window_size,
-     unsigned worker_limit, const std::vector<int>& fds_to_close_in_worker, std::vector<double>& out, std::string& err);
+bool process_windows(const std::vector<double>& norm, const std::vector<std::uint8_t>& mask,std::size_t window_size, unsigned worker_limit,
+                     const std::vector<int>& fds_to_close_in_worker, std::vector<double>& out, std::string& err);

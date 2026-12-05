@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <exception>
 #include <fcntl.h>
 #include <iostream>
 #include <string>
@@ -61,10 +62,17 @@ struct Pipes {
     for (int* fd : all)
         if (*fd != keep_a && *fd != keep_b) close_fd(*fd);
 
-    int rc;
-    if (stage == 1) rc = run_stage1(keep_a, keep_b);
-    else if (stage == 2) rc = run_stage2(keep_a, keep_b);
-    else rc = run_stage3(keep_a, keep_b, window_size, worker_limit);
+    int rc = 1;
+    try {
+        if (stage == 1) rc = run_stage1(keep_a, keep_b);
+        else if (stage == 2) rc = run_stage2(keep_a, keep_b);
+        else rc = run_stage3(keep_a, keep_b, window_size, worker_limit);
+    } catch (const std::exception& e) {
+        std::cerr << "error: stage " << stage << ": unexpected failure: " << e.what() << "\n";
+        rc = 1;
+    } catch (...) {
+        rc = 1;
+    }
     _exit(rc == 0 ? 0 : 1);
 }
 

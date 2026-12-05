@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-//format of every message on every pipe:[type: 1 byte][payload_len: 4 bytes][payload: payload_len bytes]
+//format of every message [type: 1 byte][payload_len: 4 bytes][payload: payload_len bytes]
 enum class MsgType : std::uint8_t {
     Path = 1,          // main -> stage 1
     Array = 2,         // stage 1 -> stage 2 -> stage 3
@@ -43,7 +43,6 @@ bool write_all(int fd, const void* buf, std::size_t n);
 bool send_message(int fd, MsgType type, const std::vector<std::uint8_t>& payload);
 IoStatus recv_message(int fd, MsgType& type, std::vector<std::uint8_t>& payload);
 
-
 // PATH: [len u32][bytes]
 std::vector<std::uint8_t> encode_path(const std::string& path);
 bool decode_path(const std::vector<std::uint8_t>& payload, std::string& path);
@@ -52,7 +51,7 @@ bool decode_path(const std::vector<std::uint8_t>& payload, std::string& path);
 struct ArrayMsg {
     std::uint64_t seq = 0;
     std::vector<double> values;
-    std::vector<std::uint8_t> mask;
+    std::vector<std::uint8_t> mask;  // 0 = healthy, 1 = outlier; same length as values
 };
 std::vector<std::uint8_t> encode_array(const ArrayMsg& m);
 bool decode_array(const std::vector<std::uint8_t>& payload, ArrayMsg& m);

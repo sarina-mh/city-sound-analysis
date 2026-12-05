@@ -5,6 +5,10 @@
 
 bool clamp_to_unit(double y, double& out) {
     if (!std::isfinite(y)) return false;
+    if (y == 0.0) {
+        out = 0.0;
+        return true;
+    }
     if (y < 0.0) {
         if (y < -kUnitTolerance) return false;
         out = 0.0;

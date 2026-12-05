@@ -3,6 +3,7 @@
 
 #include <csignal>
 #include <cstddef>
+#include <exception>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -71,6 +72,15 @@ int main(int argc, char* argv[]) {
     }
 
     std::signal(SIGPIPE, SIG_IGN);
+    std::signal(SIGXFSZ, SIG_IGN);
 
-    return run_pipeline(inputPath, windowSize, workerLimit);
+    try {
+        return run_pipeline(inputPath, windowSize, workerLimit);
+    } catch (const std::exception& e) {
+        std::cerr << "error: unexpected failure: " << e.what() << "\n";
+        return 1;
+    } catch (...) {
+        std::cerr << "error: unexpected failure\n";
+        return 1;
+    }
 }

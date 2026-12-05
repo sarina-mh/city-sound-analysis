@@ -1,6 +1,4 @@
 // Integration tests for Stage 3 and its worker processes.
-// run_stage3() runs in a forked child (with test hooks installed) and is fed
-// normalized rows directly, so every expected value is known exactly.
 #include "processing.hpp"
 #include "protocol.hpp"
 #include "stages.hpp"
@@ -399,7 +397,9 @@ static void test_large_windows() {
         for (std::size_t n : {100000u, 88200u, 44100u, 44099u}) {
             V v(n); M m(n, 0);
             for (std::size_t i = 0; i < n; ++i) { v[i] = rnd() / 100000.0; m[i] = (rnd() % 50 == 0) ? 1 : 0; }
-            m[0] = 1; m[44099] = (n > 44099) ? 1 : 0; m[44100 % n] = 1;
+            m[0] = 1;
+            if (n > 44099) m[44099] = 1;   // last sample of window 0
+            m[44100 % n] = 1;              // first sample of window 1 (or of nothing when n < 44100)
             rows.push_back(make_row(v, m));
         }
         Result r = run(rows, 44100, C);

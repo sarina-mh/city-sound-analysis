@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """End-to-end tests: run ./os_project2 and compare output.txt with the independent
 reference. Record counts, order, number of values per CHUNK and the 6-digit
 format must be exact; values may differ by at most 1e-6."""
@@ -111,6 +110,10 @@ def compare(name, text, W, C, workdir):
             if worst > TOL:
                 fail("%s: row %d chunk %d differs by %g" % (label, r, c, worst))
                 return None
+    with open(out, "rb") as f:
+        raw = f.read()
+    if b"-0.000000" in raw:
+        fail("%s: output contains a negative zero" % label)
     global rows_checked, chunks_checked
     rows_checked += len(got)
     chunks_checked += sum(len(g) for g in got)
@@ -193,6 +196,7 @@ def main():
         text = "\n  \n1e0\t2.5E-1   -3e+0 .5 4. +7 0 -0 1e1 2 3 4\n\n\t\n" + \
                " ".join("%.3e" % rng.uniform(-9, 9) for _ in range(60)) + "\n   \n5 6 7 8 9 10 11"
         compare("formatting", text, 3, 2, d)
+        compare("negative zeros", "0 -0 5 -0.0\n-0 0 -0 -0.0 7 0\n-0.0 -0 -0 0\n", 2, 2, d)
         compare("empty file", "", 4, 2, d)
         compare("blank only", "\n \n\t\n", 4, 2, d)
 

@@ -1,7 +1,4 @@
-#!/bin/sh
-# CLI tests. A rejected command line prints an "error:" line followed by a
-# "Usage:" line. An accepted one gets past argument parsing (it may still fail
-# later, e.g. because in.txt does not exist), so it never prints "Usage:".
+# CLI tests. 
 BIN=./os_project2
 fail=0
 
